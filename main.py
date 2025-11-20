@@ -1,34 +1,28 @@
-"""
-main.py — FinançaSimples
-Ponto de entrada da aplicação.
-"""
-
 import tkinter as tk
 from db_manager import DBManager
-from gui import AppGUI
+from gui import LoginGUI, AppGUI
 
+def start_app(root, db, user_id):
+    """Inicia a aplicação principal após login"""
+    app = AppGUI(root, db, user_id)
 
 def main():
-    """Função principal da aplicação"""
     root = tk.Tk()
     db = DBManager("financas.db")
 
-    # Inicializa a interface principal
-    app = AppGUI(root, db)
+    # Callback: O que fazer quando o login der certo?
+    def on_login(user_id):
+        start_app(root, db, user_id)
 
-    # Fecha corretamente o banco ao sair
-    root.protocol("WM_DELETE_WINDOW", lambda: on_close(root, db))
-    root.mainloop()
+    # Inicia a tela de Login
+    login_gui = LoginGUI(root, db, on_login)
 
-
-def on_close(root, db):
-    """Fecha o banco e encerra o app"""
-    try:
+    def on_close():
         db.close()
-    except Exception as e:
-        print("Erro ao fechar o banco:", e)
-    root.destroy()
+        root.destroy()
 
+    root.protocol("WM_DELETE_WINDOW", on_close)
+    root.mainloop()
 
 if __name__ == "__main__":
     main()
